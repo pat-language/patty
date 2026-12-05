@@ -1,0 +1,7 @@
+[package]
+name = "vt_replay"
+entry = "main.pat"
+description = "replays a script of terminal operations on patty.vt (the other side is alacritty_terminal: tools/vt_replay/alac)"
+
+[dependencies]
+patty = { path = "../../src" }

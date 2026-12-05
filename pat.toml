@@ -1,0 +1,17 @@
+[package]
+name = "patty"
+entry = "src/term.pat"
+description = "terminal user interfaces for pat programs: a cell grid drawn by diff, immediate-mode widgets"
+
+# the pat commit patty is built and checked with
+[pat]
+commit = "92eaace"
+
+# the native library: raw mode, the window's size, signals (a few libc
+# calls pat's FFI cannot make itself)
+[native]
+crate = "native"
+lib = "patty_native"
+# libc calls and nothing a fork loses: `pat test` forks its tests from
+# one compile (without this line each test starts a fresh process)
+fork_safe = "true"

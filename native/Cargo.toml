@@ -1,0 +1,19 @@
+# patty's native library: the few terminal calls pat's FFI cannot make
+# itself (termios kept across the program, the window size through a
+# variadic ioctl, signal handlers), behind a C interface the pat
+# package's externs call. No dependencies: the libc functions are
+# declared here.
+[package]
+name = "patty-native"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "patty_native"
+crate-type = ["staticlib", "cdylib"]
+
+[profile.release]
+opt-level = 2
+
+[workspace]

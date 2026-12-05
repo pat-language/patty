@@ -1,0 +1,9 @@
+[pat]
+commit = "92eaace"
+
+[package]
+name = "patty_examples"
+description = "patty's examples"
+
+[dependencies]
+patty = { path = "../src" }

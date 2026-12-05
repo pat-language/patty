@@ -1,0 +1,10 @@
+target/
+build/
+native/target/
+examples/*.bin*
+temp/
+.vscode/
+tools/vt_replay/target/
+tools/vt_replay/alac/target/
+tools/vt_replay/alac/vendor/
+tools/vt_replay/alac/Cargo.lock
