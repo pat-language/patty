@@ -5,7 +5,7 @@ description = "terminal user interfaces for pat programs: a cell grid drawn by d
 
 # the pat commit patty is built and checked with
 [pat]
-commit = "92eaace"
+commit = "7ecb7ee"
 
 # the native library: raw mode, the window's size, signals (a few libc
 # calls pat's FFI cannot make itself)
