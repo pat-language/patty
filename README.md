@@ -54,6 +54,17 @@ after moving down the list and typing a name:
 Tab: focus   drag the border: resize   c: copy   q: quit
 ```
 
+## Use it
+
+In your project's `pat.toml` (pat 0.7.4 or later):
+
+```toml
+[dependencies]
+patty = { github = "pat-language/patty", tag = "v0.1.0" }
+```
+
+pat fetches it on the next build and records the commit in `pat.lock`.
+
 ## How it works
 
 The program owns the loop. `frame()` writes the frame drawn so far,
