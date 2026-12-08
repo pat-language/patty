@@ -10,7 +10,7 @@ clipboard, selection), `H` the history as text.
 """
 
 from std.fs import read_file
-from std.process import argv
+from std.args import argv
 from patty.vt import Vt, new_vt
 
 def __esc(s: str) -> str:
