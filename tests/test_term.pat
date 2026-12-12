@@ -37,6 +37,39 @@ def test_enter_sequence():
     var q = headless(10, 2, mouse = false, kitty = 0)
     __eq(__out(q), "\\x1b[?1049h\\x1b[?25l\\x1b[?2004h\\x1b[?1004h\\x1b[H\\x1b[2J")
 
+def test_mouse_motion():
+    """Turning the moves on writes mode 1003 with the next frame and adds
+    its reset to the restore sequence; off writes the reset and takes it
+    out again; a move without a button reaches the program."""
+    var t = headless(10, 2)
+    __out(t)
+    assert not t.restore_sequence().contains("1003")
+    t.mouse_motion(true)
+    assert t.frame()
+    t.flush()
+    assert __out(t).contains("\\x1b[?1003h")
+    assert t.restore_sequence().starts_with("\x1b[?1003l\x1b[?1006l")
+    assert t.enter_sequence().contains("\x1b[?1006h\x1b[?1003h")
+    t.mouse_motion(true)
+    assert t.frame()
+    t.flush()
+    assert not __out(t).contains("1003")
+    t.send_mouse("move", "none", 4, 1)
+    assert t.frame()
+    var ms = t.take_events("mouse")
+    assert len(ms) == 1 and ms[0].action == "move" and ms[0].x == 4
+    t.mouse_motion(false)
+    t.flush()
+    assert __out(t).contains("\\x1b[?1003l")
+    assert not t.restore_sequence().contains("1003")
+    # without the mouse, nothing
+    var q = headless(10, 2, mouse = false, kitty = 0)
+    __out(q)
+    q.mouse_motion(true)
+    q.flush()
+    assert not __out(q).contains("1003")
+    assert not q.motion
+
 def test_diff_render():
     """The first frame clears and writes every drawn cell; the second
     writes only the cell that changed (one cursor move, one cell); a frame

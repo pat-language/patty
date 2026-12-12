@@ -156,6 +156,7 @@ program's screen instead of being lost with it.
 | legacy keys | always parsed: characters, C0 controls (ctrl+letter), ESC as alt, VT/xterm sequences with xterm's modifiers (`CSI 1;5A`), SS3, `CSI n ~` | — |
 | xterm modifyOtherKeys | parsed when it comes (`CSI 27;m;c~`: tmux's `extended-keys`) | not asked for |
 | SGR mouse (1006, button-event tracking 1002) | always (`open_terminal(mouse = false)` leaves the mouse to the terminal's own selection) | X10 reports are parsed too |
+| any-motion mouse (1003) | while the program asks, `t.mouse_motion(true)`; the restore sequence turns it off | moves are not reported (mosh passes none) |
 | bracketed paste (2004) | always | a terminal without it sends the paste as keys |
 | focus events (1004) | always | none come |
 | OSC 52 clipboard (`copy`) | always written | ignored where unsupported; in tmux, `set -g set-clipboard on` |
@@ -212,6 +213,7 @@ terminals lets through (below).
 | custom drawing | |
 | `t.put(x, y, text, style) -> int` | text at a place relative to the innermost container, clipped to it; its width |
 | `t.fill(style, g)`, `t.set_cursor(x, y)`, `t.space(n)` | fill the container; show the cursor there; skip rows or columns |
+| `t.mouse_motion(on)` | report the mouse's moves without a button held (mode 1003), until turned off |
 | headless | |
 | `t.send(spec, action)`, `t.send_text(s)`, `t.send_mouse(action, button, x, y, mods)`, `t.send_paste(text)`, `t.resize(w, h)` | events for the next frame |
 | `t.send_bytes(s)` | bytes as a terminal sends them, through the parser |

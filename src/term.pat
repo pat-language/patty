@@ -61,6 +61,8 @@ extern "C":
 private ENTER = "\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[?1004h"
 private MOUSE_ON = "\x1b[?1000h\x1b[?1002h\x1b[?1006h"
 private MOUSE_OFF = "\x1b[?1006l\x1b[?1002l\x1b[?1000l"
+private MOTION_ON = "\x1b[?1003h"
+private MOTION_OFF = "\x1b[?1003l"
 private LEAVE = "\x1b[?1004l\x1b[?2004l\x1b[0m\x1b[?25h\x1b[?1049l"
 # the kitty keyboard protocol's flags query, then the device attributes:
 # a terminal that answers the second and not the first lacks the protocol
@@ -279,6 +281,8 @@ class Terminal:
     truecolor: whether true colors are written as such (else as their
     nearest palette entries).
     mouse: whether the mouse is reported.
+    motion: whether the moves without a button held are reported too
+    (`mouse_motion`).
     kitty_wanted: the kitty keyboard protocol's flags to ask for (0: do
     not use it).
     kitty: 0 while the terminal's answer is awaited, 1 the protocol on,
@@ -334,6 +338,7 @@ class Terminal:
     closed: Atomic
     truecolor: bool = true
     mouse: bool = true
+    motion: bool = false
     kitty_wanted: int = 1
     kitty: int = 0
     parser: Parser = Parser()
@@ -391,7 +396,8 @@ class Terminal:
 
         returns: the sequence.
         """
-        return ENTER + (MOUSE_ON if self.mouse else "") + "\x1b[H\x1b[2J"
+        var m = (MOUSE_ON + (MOTION_ON if self.motion else "")) if self.mouse else ""
+        return ENTER + m + "\x1b[H\x1b[2J"
 
     def restore_sequence(self) -> str:
         """The sequence that turns them off, the kitty keyboard
@@ -402,7 +408,8 @@ class Terminal:
         var kitty = "\x1b[<u" if self.kitty == 1 else ""
         if self.kitty == -1 and self.kitty_wanted > 0:
             kitty = MODKEYS_OFF
-        return kitty + (MOUSE_OFF if self.mouse else "") + LEAVE
+        var m = ((MOTION_OFF if self.motion else "") + MOUSE_OFF) if self.mouse else ""
+        return kitty + m + LEAVE
 
     def __register(var self):
         """Hand the enter and restore sequences to the native library
@@ -675,6 +682,21 @@ class Terminal:
         text: the text.
         """
         self.pending.append("\x1b]52;c;" + base64(text) + "\x07")
+
+    def mouse_motion(var self, on: bool):
+        """Turn the reports of the mouse's moves without a button held on
+        or off (any-motion, mode 1003, written with the next frame): a
+        program that follows the pointer turns them on for as long as it
+        needs them, since every move is then an event. The restore
+        sequence turns them off. Nothing changes without the mouse.
+
+        on: whether moves are reported.
+        """
+        if not self.mouse or on == self.motion:
+            return
+        self.motion = on
+        self.pending.append(MOTION_ON if on else MOTION_OFF)
+        self.__register()
 
     def set_title(var self, title: str):
         """Set the terminal window's title (OSC 2, with the next frame).
