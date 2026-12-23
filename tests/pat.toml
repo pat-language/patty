@@ -1,5 +1,5 @@
 [pat]
-commit = "fba620f"
+commit = "965b22c"
 
 [package]
 name = "patty_tests"
